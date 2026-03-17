@@ -28,8 +28,8 @@ let postContainer = document.getElementById('postContainer');
 let addpostbtn = document.getElementById('addpostbtn');
 let updatepostbtn = document.getElementById('updatepostbtn');
 
-let BASE_URL = `https://jsonplaceholder.typicode.com`
-let POST_URL = `${BASE_URL}/posts`;
+let BASE_URL = `https://groupa-70231-default-rtdb.firebaseio.com`
+let POST_URL = `${BASE_URL}/posts.json`;
 
 let postarr = [];
 let EditId;
@@ -55,31 +55,45 @@ function showSpinner() {
 function hideSpinner() {
     spinner.classList.add('d-none');
 }
-function createCards(arr) {
-    let result = '';
-    postarr = arr
-    arr.forEach(post => {
-        result += `<div class="col-md-4 mb-4" id="${post.id}">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <h4 class="text-center">${post.title}</h4>
-                    </div>
-                    <div class="card-body mb-4">
-                        <p class="mb-0">${post.body}</p>
-                         <p class="mb-0">${post.userId}</p>
-                    </div>
-                    <div class="card-footer d-flex justify-content-between">
-                        <button onclick="onEdit(this)" class="btn btn-sm btn-outline-primary">EDIT</button>
-                        <button onclick="onRemove(this)"  class="btn btn-sm btn-outline-danger">REMOVE</button>
+function createCards(obj) {
 
-                    </div>
-                </div>
-            </div>`
+    let result = '';
+
+    let arr = Object.keys(obj).map(key => {
+        return {
+            id: key,
+            ...obj[key]
+        }
     });
+
+    for (let i = arr.length - 1; i >= 0; i--) {
+
+        result += `
+        <div class="col-md-4 mb-4" id="${arr[i].id}">
+            <div class="card h-100">
+
+                <div class="card-header">
+                    <h4 class="text-center">${arr[i].title}</h4>
+                </div>
+
+                <div class="card-body mb-4">
+                    <p class="mb-0">${arr[i].body}</p>
+                    <p class="mb-0">${arr[i].userId}</p>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between">
+                    <button onclick="onEdit(this)" class="btn btn-sm btn-outline-primary">EDIT</button>
+                    <button onclick="onRemove(this)" class="btn btn-sm btn-outline-danger">REMOVE</button>
+                </div>
+
+            </div>
+        </div>
+        `;
+    }
 
     postContainer.innerHTML = result;
 }
-createCards(postarr);
+// createCards(postarr);
 function fetchdta() {
     showSpinner();
     let xhr = new XMLHttpRequest();
@@ -153,7 +167,7 @@ function onEdit(ele) {
 
     localStorage.setItem('EditId', editId);
 
-    let EDIT_url = `${BASE_URL}/posts/${editId}`;
+    let EDIT_url = `${BASE_URL}/posts/${editId}.json`;
 
     let xhr = new XMLHttpRequest();
 
@@ -192,8 +206,9 @@ function onupdatebtn() {
         userId: userIdControl.value,
         id: updatedId
     };
+    console.log(updatedobj);
 
-    let update_url = `${BASE_URL}/posts/${updatedId}`;
+    let update_url = `${BASE_URL}/posts/${updatedId}.json`;
 
     let xhr = new XMLHttpRequest();
 
@@ -242,7 +257,7 @@ function onRemove(ele) {
         if (result.isConfirmed) {
             let RemoveId = ele.closest('.col-md-4').id;
             console.log(RemoveId);
-            let delete_url = `${BASE_URL}/posts/${RemoveId}`;
+            let delete_url = `${BASE_URL}/posts/${RemoveId}.json`;
             let xhr = new XMLHttpRequest();
 
             xhr.open('DELETE', delete_url, true);
